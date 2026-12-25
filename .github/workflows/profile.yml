@@ -1,0 +1,27 @@
+name: Refresh profile
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 19 * * *'
+permissions:
+  contents: write
+concurrency: lym789-profile
+jobs:
+  refresh:
+    if: github.repository == 'lym789/lym789'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Read GitHub activity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/update.py
+      - name: Commit changed graphics
+        run: |
+          git add assets/stats.svg assets/stats-mobile.svg assets/snake.svg
+          if git diff --staged --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh profile activity"
+          git push
